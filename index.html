@@ -1,0 +1,3178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 | 液态玻璃设计</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: rgba(41, 128, 185, 0.85);
+            --secondary-color: rgba(155, 89, 182, 0.85);
+            --accent-color: rgba(46, 204, 113, 0.85);
+            --glass-color: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-shadow: rgba(0, 0, 0, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-tertiary: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --transition-speed: 0.3s;
+            --blur-intensity: 10px;
+            --page-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --avatar-border-radius: 20px;
+            --avatar-rotation-speed: 0s;
+            --animation-speed: 1; /* 新增：动画速度控制变量，1为正常速度 */
+        }
+
+        .no-glass-theme {
+            --glass-color: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: rgba(0, 0, 0, 0.05);
+            --blur-intensity: 0px;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-tertiary: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 主题颜色 */
+        .theme-blue {
+            --page-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: rgba(41, 128, 185, 0.85);
+            --accent-color: rgba(46, 204, 113, 0.85);
+        }
+
+        .theme-green {
+            --page-bg: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --primary-color: rgba(39, 174, 96, 0.85);
+            --accent-color: rgba(241, 196, 15, 0.85);
+        }
+
+        .theme-purple {
+            --page-bg: linear-gradient(135deg, #9b59b6 0%, #e74c3c 100%);
+            --primary-color: rgba(155, 89, 182, 0.85);
+            --accent-color: rgba(52, 152, 219, 0.85);
+        }
+
+        .theme-dark {
+            --page-bg: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            --primary-color: rgba(44, 62, 80, 0.85);
+            --accent-color: rgba(231, 76, 60, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-tertiary: rgba(255, 255, 255, 0.7);
+        }
+
+        .theme-red {
+            --page-bg: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            --primary-color: rgba(231, 76, 60, 0.85);
+            --accent-color: rgba(46, 204, 113, 0.85);
+        }
+
+        .theme-orange {
+            --page-bg: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+            --primary-color: rgba(230, 126, 34, 0.85);
+            --accent-color: rgba(52, 152, 219, 0.85);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--page-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background calc(0.5s * var(--animation-speed)) ease, color calc(0.5s * var(--animation-speed)) ease;
+            position: relative;
+            opacity: 0;
+            animation: fadeInBody calc(1s * var(--animation-speed)) ease-out forwards;
+        }
+
+        @keyframes fadeInBody {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 液态玻璃背景效果 */
+        .glass-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--glass-color);
+            backdrop-filter: blur(var(--blur-intensity));
+            -webkit-backdrop-filter: blur(var(--blur-intensity));
+            z-index: -1;
+            transition: all calc(var(--transition-speed) * var(--animation-speed)) ease;
+        }
+
+        /* 背景图像 */
+        .background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.7;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUpFadeIn calc(0.8s * var(--animation-speed)) ease-out calc(0.3s * var(--animation-speed)) forwards;
+        }
+
+        @keyframes slideUpFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 卡片进入动画 - 优化版本 */
+        .card {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity calc(0.6s * var(--animation-speed)) ease, transform calc(0.6s * var(--animation-speed)) ease, box-shadow calc(var(--transition-speed) * var(--animation-speed)) ease;
+        }
+
+        .card.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 头部区域 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .time-display {
+            font-size: 18px;
+            font-weight: 500;
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+            color: var(--text-primary);
+        }
+
+        /* 主内容区 */
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 100px;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+            transition: transform calc(var(--transition-speed) * var(--animation-speed)) ease, box-shadow calc(var(--transition-speed) * var(--animation-speed)) ease;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-primary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            color: var(--accent-color);
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* 头像区域 */
+        .avatar-card {
+            grid-column: span 1;
+        }
+
+        .avatar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: var(--avatar-border-radius);
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 3px solid var(--glass-border);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: border-radius calc(0.5s * var(--animation-speed)) ease, transform calc(0.5s * var(--animation-speed)) ease;
+            animation: avatar-rotate calc(var(--avatar-rotation-speed) * var(--animation-speed)) linear infinite;
+            animation-play-state: paused;
+        }
+
+        .avatar.rounded {
+            --avatar-border-radius: 50%;
+        }
+
+        .avatar.rotating {
+            animation-play-state: running;
+        }
+
+        @keyframes avatar-rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .bio {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 80%;
+            line-height: 1.6;
+        }
+
+        /* API卡片 */
+        .api-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: transform calc(0.3s * var(--animation-speed)) ease;
+        }
+
+        .api-image:hover {
+            transform: scale(1.02);
+        }
+
+        .quote-text {
+            font-size: 18px;
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            padding: 0 10px;
+            color: var(--text-primary);
+        }
+
+        .quote-source {
+            font-size: 14px;
+            color: var(--text-secondary);
+            align-self: flex-end;
+        }
+
+        .api-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* 统计数据卡片 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* 导航栏 */
+        .nav-bar {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            opacity: 0;
+            animation: fadeInUp calc(0.8s * var(--animation-speed)) ease-out calc(1s * var(--animation-speed)) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all calc(var(--transition-speed) * var(--animation-speed)) ease;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .nav-item.active {
+            background: var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        /* 页面内容 - 修复页面切换问题 */
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity calc(0.5s * var(--animation-speed)) ease, transform calc(0.5s * var(--animation-speed)) ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 音乐页面 */
+        .music-list {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .music-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all calc(var(--transition-speed) * var(--animation-speed)) ease;
+        }
+
+        .music-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .music-cover {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 2px solid var(--glass-border);
+        }
+
+        .music-info {
+            flex: 1;
+        }
+
+        .music-name {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .music-artist {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* 切换开关 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.2);
+            transition: .4s;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        /* 设置页面 */
+        .settings-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-info h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .setting-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* 主题颜色选择 */
+        .theme-select-container {
+            width: 100%;
+        }
+
+        .theme-select {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            font-size: 16px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .theme-select option {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+        }
+
+        /* 文件上传按钮 */
+        .file-upload-btn {
+            padding: 8px 15px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all calc(0.3s * var(--animation-speed)) ease;
+            font-weight: 500;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .file-upload-input {
+            display: none;
+        }
+
+        /* 滑块样式 */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .blur-slider, .rotation-slider, .animation-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        .blur-slider::-webkit-slider-thumb,
+        .rotation-slider::-webkit-slider-thumb,
+        .animation-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .blur-value, .rotation-value, .animation-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-color);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* API设置页面 */
+        .api-settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* API信息框 */
+        .api-info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .api-info-box h4 {
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .api-info-box p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .api-info-box code {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--accent-color);
+        }
+
+        /* 保存设置按钮 */
+        .save-settings-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .save-settings-btn {
+            padding: 15px 40px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all calc(0.3s * var(--animation-speed)) ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-settings-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            background: var(--primary-color);
+        }
+
+        /* 保存成功提示 */
+        .save-success {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--accent-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideIn calc(0.3s * var(--animation-speed)) ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* 特效 - 默认隐藏 */
+        .rain-effect, .snow-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity calc(1s * var(--animation-speed)) ease;
+            display: none;
+        }
+
+        .rain-effect.active, .snow-effect.active {
+            opacity: 1;
+            display: block;
+        }
+
+        .rain-drop, .snowflake {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+
+        .rain-drop {
+            width: 2px;
+            height: 20px;
+            animation: rain-fall linear infinite;
+        }
+
+        .snowflake {
+            width: 6px;
+            height: 6px;
+            animation: snow-fall linear infinite;
+        }
+
+        @keyframes rain-fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        @keyframes snow-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* 图片放大查看模态框 */
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity calc(0.3s * var(--animation-speed)) ease;
+        }
+
+        .image-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            animation: zoomIn calc(0.3s * var(--animation-speed)) ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all calc(0.3s * var(--animation-speed)) ease;
+            backdrop-filter: blur(10px);
+            z-index: 2001;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-info {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* 图床上传区域样式 */
+        .upload-area {
+            border: 2px dashed var(--glass-border);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all calc(var(--transition-speed) * var(--animation-speed)) ease;
+            background: rgba(255, 255, 255, 0.05);
+            display: block;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* 正方形图片容器 - 优化：进一步减小尺寸 */
+        .square-image-container {
+            width: 60%; /* 进一步减小宽度 */
+            max-width: 200px; /* 减小最大宽度限制 */
+            aspect-ratio: 1/1;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0 auto 15px auto; /* 修改：居中显示 */
+            border: 2px solid var(--glass-border);
+            position: relative;
+            background: rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .square-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform calc(0.3s * var(--animation-speed)) ease;
+        }
+
+        .square-image:hover {
+            transform: scale(1.03);
+        }
+
+        /* 图床结果样式 - 优化布局 */
+        .upload-result-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 去除上传成功标题 */
+        .upload-result-title {
+            display: none; /* 隐藏上传成功标题 */
+        }
+
+        /* 查看按钮 - 修复：使查看按钮和复制按钮一样长 */
+        .view-image-button {
+            display: block;
+            margin: 5px auto 10px auto; /* 修改：减小边距 */
+            padding: 8px 20px; /* 修改：减小内边距 */
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all calc(0.3s * var(--animation-speed)) ease;
+            width: 100%;
+            text-align: center;
+        }
+
+        .view-image-button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 公告弹窗 - 调整为中等大小，高度缩短确保按钮可见 */
+        .announcement-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity calc(0.5s * var(--animation-speed)) ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .announcement-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .announcement-content {
+            width: 80%; /* 调整为80%宽度，不是全屏 */
+            max-width: 700px; /* 最大宽度限制 */
+            max-height: 60vh; /* 减少高度确保按钮可见 */
+            background: var(--card-bg);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            animation: announcementSlideUp calc(0.5s * var(--animation-speed)) ease-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes announcementSlideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .announcement-header {
+            padding: 18px 25px; /* 减小内边距 */
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0; /* 防止头部被压缩 */
+        }
+
+        .announcement-title {
+            font-size: 22px; /* 减小字体大小 */
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .announcement-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-primary);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all calc(0.3s * var(--animation-speed)) ease;
+        }
+
+        .announcement-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .announcement-body {
+            padding: 20px 25px; /* 减小内边距 */
+            overflow-y: auto;
+            flex: 1; /* 占据剩余空间 */
+            max-height: calc(60vh - 150px); /* 根据容器高度调整，确保底部按钮可见 */
+        }
+
+        .announcement-section {
+            margin-bottom: 18px;
+        }
+
+        .announcement-section-title {
+            font-size: 16px; /* 减小字体大小 */
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .announcement-section-content {
+            color: var(--text-secondary);
+            line-height: 1.5; /* 减小行高 */
+            font-size: 14px; /* 减小字体大小 */
+        }
+
+        .announcement-section-content ul {
+            margin-left: 18px;
+            margin-top: 6px;
+        }
+
+        .announcement-section-content li {
+            margin-bottom: 5px;
+            padding-left: 5px;
+        }
+
+        .announcement-section-content strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .announcement-footer {
+            padding: 15px 25px; /* 减小内边距 */
+            background: rgba(0, 0, 0, 0.1);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0; /* 防止底部被压缩 */
+        }
+
+        .dont-show-again {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .dont-show-again input {
+            cursor: pointer;
+        }
+
+        .announcement-ok-btn {
+            padding: 9px 22px; /* 减小内边距 */
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 14px; /* 减小字体大小 */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all calc(0.3s * var(--animation-speed)) ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .announcement-ok-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            background: var(--primary-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-bar {
+                width: 95%;
+            }
+            
+            .nav-item {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .time-display {
+                font-size: 16px;
+                padding: 8px 15px;
+            }
+            
+            .save-settings-btn {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+            
+            .modal-content {
+                max-width: 95%;
+            }
+            
+            .modal-close {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .upload-area {
+                padding: 30px 15px;
+            }
+            
+            .link-container {
+                flex-direction: column;
+            }
+            
+            .link-actions {
+                flex-direction: column;
+            }
+            
+            /* 公告响应式 */
+            .announcement-content {
+                width: 95%;
+                max-height: 70vh;
+            }
+            
+            .announcement-header {
+                padding: 15px 20px;
+            }
+            
+            .announcement-title {
+                font-size: 20px;
+            }
+            
+            .announcement-body {
+                padding: 18px 20px;
+                max-height: calc(70vh - 130px);
+            }
+            
+            .announcement-section-title {
+                font-size: 16px;
+            }
+            
+            .announcement-section-content {
+                font-size: 13px;
+            }
+            
+            /* 正方形图片容器响应式 */
+            .square-image-container {
+                width: 80%;
+                max-width: 180px;
+            }
+            
+            .announcement-footer {
+                padding: 12px 20px;
+            }
+            
+            .announcement-ok-btn {
+                padding: 8px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* 小屏幕优化 */
+        @media (max-width: 480px) {
+            .announcement-content {
+                width: 95%;
+                max-height: 75vh;
+            }
+            
+            .announcement-body {
+                max-height: calc(75vh - 120px);
+            }
+            
+            .square-image-container {
+                width: 90%;
+                max-width: 160px;
+            }
+        }
+    </style>
+</head>
+<body class="theme-blue">
+    <!-- 背景图片 -->
+    <img class="background-image" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="背景图片">
+    
+    <!-- 液态玻璃背景效果 -->
+    <div class="glass-bg"></div>
+    
+    <!-- 雨雪特效 - 默认隐藏 -->
+    <div class="rain-effect"></div>
+    <div class="snow-effect"></div>
+    
+    <!-- 图片放大查看模态框 -->
+    <div class="image-modal" id="image-modal">
+        <button class="modal-close" id="modal-close">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-content">
+            <img class="modal-image" id="modal-image" src="" alt="放大图片">
+            <div class="modal-info">点击图片外区域或ESC键返回</div>
+        </div>
+    </div>
+    
+    <!-- 公告弹窗 - 调整为中等大小 -->
+    <div class="announcement-modal" id="announcement-modal">
+        <div class="announcement-content">
+            <div class="announcement-header">
+                <h2 class="announcement-title">
+                    <i class="fas fa-bullhorn"></i>
+                    重要公告
+                </h2>
+                <button class="announcement-close" id="announcement-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="announcement-body">
+                <div class="announcement-section">
+                    <h3 class="announcement-section-title">
+                        <i class="fas fa-star"></i>
+                        欢迎使用个人主页
+                    </h3>
+                    <div class="announcement-section-content">
+                        <p>欢迎来到我的个人主页！这是一个采用液态玻璃设计的现代化个人展示页面，集成了多种功能和个性化设置。</p>
+                    </div>
+                </div>
+                
+                <div class="announcement-section">
+                    <h3 class="announcement-section-title">
+                        <i class="fas fa-rocket"></i>
+                        最新更新内容
+                    </h3>
+                    <div class="announcement-section-content">
+                        <p><strong>版本 2.1.0 更新内容：</strong></p>
+                        <ul>
+                            <li><strong>全新图床功能：</strong>支持直接上传图片到云端，生成永久外链</li>
+                            <li><strong>优化界面布局：</strong>调整了上传成功后的图片显示尺寸</li>
+                            <li><strong>新增公告系统：</strong>您现在看到的就是全新的公告弹窗功能</li>
+                            <li><strong>性能优化：</strong>改进了页面加载速度，减少资源占用</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="announcement-section">
+                    <h3 class="announcement-section-title">
+                        <i class="fas fa-lightbulb"></i>
+                        主要功能亮点
+                    </h3>
+                    <div class="announcement-section-content">
+                        <ul>
+                            <li><strong>液态玻璃设计：</strong>独特的毛玻璃效果，支持自定义模糊强度</li>
+                            <li><strong>多主题切换：</strong>6种精心设计的主题颜色</li>
+                            <li><strong>动态API集成：</strong>随机图片、随机名言自动刷新</li>
+                            <li><strong>音乐播放器：</strong>内置高质量音乐播放</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="announcement-footer">
+                <div class="dont-show-again" id="dont-show-again">
+                    <input type="checkbox" id="dont-show-checkbox">
+                    <label for="dont-show-checkbox">7天内不再显示</label>
+                </div>
+                <button class="announcement-ok-btn" id="announcement-ok-btn">
+                    <i class="fas fa-check"></i>
+                    我知道了
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 保存成功提示 -->
+    <div class="save-success" id="save-success">
+        <i class="fas fa-check-circle"></i>
+        <span>设置已保存成功！</span>
+    </div>
+    
+    <div class="container">
+        <!-- 头部区域 -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-user-astronaut"></i>
+                个人主页
+            </div>
+            <div class="time-display" id="current-time">
+                加载中...
+            </div>
+        </header>
+        
+        <!-- 主页面内容 -->
+        <div id="home-page" class="page active">
+            <div class="main-content">
+                <!-- 头像卡片 -->
+                <div class="card avatar-card">
+                    <div class="card-header">
+                        <i class="fas fa-user-circle card-icon"></i>
+                        <h2 class="card-title">个人资料</h2>
+                    </div>
+                    <div class="card-content avatar-container">
+                        <img class="avatar" src="https://q1.qlogo.cn/g?b=qq&nk=672874209&s=100 " alt="头像">
+                        <h1 class="name">一杯美式</h1>
+                        <p class="bio">欢迎来到我的个人主页！这里展示了我喜欢的图片、名言以及网站统计数据。希望您喜欢这个液态玻璃设计！</p>
+                    </div>
+                </div>
+                
+                <!-- 随机图片卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-image card-icon"></i>
+                        <h2 class="card-title">随机图片</h2>
+                    </div>
+                    <div class="card-content">
+                        <img id="random-image" class="api-image" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb" alt="随机图片">
+                        <p class="api-info">来自看戏仔 API 的随机图片</p>
+                        <div class="quote-source">每 <span id="image-interval">5</span> 秒刷新一次</div>
+                    </div>
+                </div>
+                
+                <!-- 随机一言卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-quote-left card-icon"></i>
+                        <h2 class="card-title">随机一言</h2>
+                    </div>
+                    <div class="card-content">
+                        <p id="random-quote" class="quote-text">加载中...</p>
+                        <div class="quote-source" id="quote-source">看戏仔 API</div>
+                        <div class="quote-source">每 <span id="quote-interval">10</span> 秒刷新一次</div>
+                    </div>
+                </div>
+                
+                <!-- 图床上传卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-cloud-upload-alt card-icon"></i>
+                        <h2 class="card-title">图床上传</h2>
+                    </div>
+                    <div class="card-content">
+                        <!-- 上传区域 -->
+                        <div class="upload-area" id="upload-area">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: var(--accent-color); margin-bottom: 15px;"></i>
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary);">点击或拖拽上传图片</h3>
+                            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">支持 JPG, PNG, GIF 格式，最大 5MB</p>
+                            <input type="file" id="image-upload-input" accept="image/*" style="display: none;">
+                            <button class="file-upload-btn" id="select-image-btn" style="width: auto; padding: 10px 25px;">
+                                <i class="fas fa-folder-open"></i> 选择图片
+                            </button>
+                        </div>
+                        
+                        <!-- 上传状态显示 -->
+                        <div id="upload-status" style="display: none; margin-top: 20px;">
+                            <div class="upload-progress" style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; margin-bottom: 10px;">
+                                <div id="upload-progress-bar" style="width: 0%; height: 10px; background: var(--accent-color); transition: width 0.3s ease;"></div>
+                            </div>
+                            <p id="upload-message" style="color: var(--text-secondary); font-size: 14px; text-align: center;">
+                                上传中...
+                            </p>
+                        </div>
+                        
+                        <!-- 上传结果 - 优化布局，移除"上传成功"标题和API返回数据 -->
+                        <div id="upload-result" style="display: none; margin-top: 20px;" class="upload-result-content">
+                            <!-- 正方形图片容器（已调整尺寸） -->
+                            <div class="square-image-container">
+                                <img id="uploaded-image-preview" src="" alt="上传的图片" class="square-image">
+                            </div>
+                            
+                            <!-- 图片链接和操作区域 -->
+                            <div class="image-links" style="background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 15px;">
+                                <h5 style="color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-link"></i> 图片链接
+                                </h5>
+                                
+                                <!-- 链接输入和复制按钮 -->
+                                <div class="link-container" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                    <input type="text" id="image-url-input" readonly style="flex: 1; padding: 8px 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--glass-border); border-radius: 5px; color: var(--text-primary); font-size: 14px;">
+                                    <button id="copy-url-btn" class="file-upload-btn" style="width: auto; padding: 8px 15px; font-size: 14px;">
+                                        <i class="fas fa-copy"></i> 复制
+                                    </button>
+                                </div>
+                                
+                                <!-- 查看图片按钮（与复制按钮一样长） -->
+                                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                                    <button class="view-image-button" id="view-uploaded-image-btn">
+                                        <i class="fas fa-expand"></i> 查看图片
+                                    </button>
+                                </div>
+                                
+                                <!-- 上传另一张按钮 -->
+                                <div class="link-actions" style="display: flex; gap: 10px; justify-content: center;">
+                                    <button id="upload-another-btn" class="file-upload-btn" style="flex: 1; padding: 8px 15px; font-size: 14px;">
+                                        <i class="fas fa-redo"></i> 上传另一张
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 统计数据卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line card-icon"></i>
+                        <h2 class="card-title">网站数据</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="stats-container">
+                            <div class="stat-item">
+                                <div class="stat-value" id="visit-count">1,234</div>
+                                <div class="stat-label">历史访问次数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="online-count">42</div>
+                                <div class="stat-label">在线人数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="uptime">15天 3小时 20分</div>
+                                <div class="stat-label">运行时长</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 音乐页面 -->
+        <div id="music-page" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-music card-icon"></i>
+                    <h2 class="card-title">音乐播放器</h2>
+                </div>
+                <div class="card-content">
+                    <div class="music-list">
+                        <div class="music-item">
+                            <img class="music-cover" src="https://p2.so.qhimg.com/t029407c5a04c2a4be8.jpg" alt="音乐封面">
+                            <div class="music-info">
+                                <div class="music-name">薄荷</div>
+                                <div class="music-artist">网易云音乐 · 江泽伟</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" class="music-toggle" data-src="http://music.163.com/song/media/outer/url?id=2692426444.mp3
+">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="music-item">
+                            <img class="music-cover" src="https://p1.so.qhimg.com/t02aba3ee8d839f4e2b.jpg" alt="音乐封面">
+                            <div class="music-info">
+                                <div class="music-name">海誓山盟</div>
+                                <div class="music-artist">网易云音乐 · 王震</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" class="music-toggle" data-src="http://music.163.com/song/media/outer/url?id=34586275.mp3
+">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="music-item">
+                            <img class="music-cover" src="https://p0.so.qhimg.com/t02d79c9f858f92a3b4.jpg" alt="音乐封面">
+                            <div class="music-info">
+                                <div class="music-name">爱情的索嗨</div>
+                                <div class="music-artist">网易云音乐 · 广东烂仔Zaage炸鸡</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" class="music-toggle" data-src="http://music.163.com/song/media/outer/url?id=3323077522.mp3
+">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="music-item">
+                            <img class="music-cover" src="https://p0.so.qhimg.com/t02a2f80873140c025a.jpg" alt="音乐封面">
+                            <div class="music-info">
+                                <div class="music-name">可不可以</div>
+                                <div class="music-artist">网易云音乐 · 张紫豪</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" class="music-toggle" data-src="http://music.163.com/song/media/outer/url?id=2049712865.mp3
+">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <p style="margin-top: 20px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">
+                        <i class="fas fa-info-circle"></i> 提示：进入页面时会随机播放一首音乐，如果没有自动播放，点击页面任意位置即可播放。
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- API设置页面 -->
+        <div id="api-settings-page" class="page">
+            <div class="api-settings-container">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-cogs card-icon"></i>
+                        <h2 class="card-title">API 设置</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>随机图片刷新间隔</h3>
+                                <p>设置随机图片自动刷新的时间间隔，单位：秒</p>
+                            </div>
+                            <div>
+                                <select id="image-interval-select">
+                                    <option value="3">3秒</option>
+                                    <option value="5" selected>5秒</option>
+                                    <option value="10">10秒</option>
+                                    <option value="30">30秒</option>
+                                    <option value="60">60秒</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>随机一言刷新间隔</h3>
+                                <p>设置随机一言自动刷新的时间间隔，单位：秒</p>
+                            </div>
+                            <div>
+                                <select id="quote-interval-select">
+                                    <option value="5">5秒</option>
+                                    <option value="10" selected>10秒</option>
+                                    <option value="30">30秒</option>
+                                    <option value="60">60秒</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>随机图片类型</h3>
+                                <p>选择随机图片的类别，空值为随机类型</p>
+                            </div>
+                            <div>
+                                <select id="image-type-select">
+                                    <option value="">随机</option>
+                                    <option value="hs">黑丝</option>
+                                    <option value="pc">电脑壁纸</option>
+                                    <option value="mobile">手机壁纸</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>API 状态</h3>
+                                <p>随机图片和随机一言API的连接状态</p>
+                            </div>
+                            <div>
+                                <span id="api-status" style="color: var(--accent-color); font-weight: 600;">
+                                    <i class="fas fa-circle"></i> 正常
+                                </span>
+                            </div>
+                        </div>
+                        <div class="api-info-box">
+                            <h4><i class="fas fa-info-circle"></i> API 信息</h4>
+                            <p>
+                                <strong>随机图片 API:</strong> <code>https://api.kxzjoker.cn/api/wallhere</code><br>
+                                <strong>随机一言 API:</strong> <code>https://api.kxzjoker.cn/api/yiyan?m=json</code><br>
+                                <strong>图床 API:</strong> <code>https://api.kxzjoker.cn/api/360tc</code><br>
+                                <strong>当前调用频率:</strong> 图片每 <span id="current-image-interval">5</span> 秒，一言每 <span id="current-quote-interval">10</span> 秒
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 设置页面 -->
+        <div id="settings-page" class="page">
+            <div class="settings-container">
+                <!-- 主题设置 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-palette card-icon"></i>
+                        <h2 class="card-title">主题设置</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>主题颜色</h3>
+                                <p>选择您喜欢的主题颜色，将改变页面背景和整体配色</p>
+                            </div>
+                            <div class="theme-select-container">
+                                <select class="theme-select" id="theme-select">
+                                    <option value="theme-blue">蓝色主题</option>
+                                    <option value="theme-green">绿色主题</option>
+                                    <option value="theme-purple">紫色主题</option>
+                                    <option value="theme-dark">深色主题</option>
+                                    <option value="theme-red">红色主题</option>
+                                    <option value="theme-orange">橙色主题</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item" style="margin-top: 20px;">
+                            <div class="setting-info">
+                                <h3>液态玻璃效果</h3>
+                                <p>开启/关闭液态玻璃模糊效果，关闭后将显示普通背景</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="glass-effect-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>液态玻璃模糊强度</h3>
+                                <p>调整液态玻璃背景的模糊程度，数值越大越模糊</p>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="0" max="20" value="10" class="blur-slider" id="blur-intensity-slider">
+                                <span class="blur-value" id="blur-value">10px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 头像特效设置 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user-circle card-icon"></i>
+                        <h2 class="card-title">头像特效</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>圆角头像</h3>
+                                <p>开启后头像变为圆形，关闭后恢复为方形圆角</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="avatar-rounded-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>头像旋转</h3>
+                                <p>开启后头像开始旋转，关闭后停止旋转</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="avatar-rotation-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>旋转速度</h3>
+                                <p>调整头像旋转的速度，数值越大旋转越快</p>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="1" max="20" value="10" class="rotation-slider" id="avatar-rotation-speed">
+                                <span class="rotation-value" id="rotation-value">10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- UI设置 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-image card-icon"></i>
+                        <h2 class="card-title">UI设置</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>更换头像</h3>
+                                <p>上传本地图片作为个人头像</p>
+                            </div>
+                        </div>
+                        <button class="file-upload-btn" id="change-avatar-btn">
+                            <i class="fas fa-upload"></i> 上传头像
+                        </button>
+                        <input type="file" id="avatar-upload" class="file-upload-input" accept="image/*">
+                        
+                        <div class="setting-item" style="margin-top: 20px;">
+                            <div class="setting-info">
+                                <h3>更换背景</h3>
+                                <p>上传本地图片作为页面背景</p>
+                            </div>
+                        </div>
+                        <button class="file-upload-btn" id="change-bg-btn">
+                            <i class="fas fa-upload"></i> 上传背景
+                        </button>
+                        <input type="file" id="bg-upload" class="file-upload-input" accept="image/*">
+                    </div>
+                </div>
+                
+                <!-- 特效设置 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-magic card-icon"></i>
+                        <h2 class="card-title">特效设置</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>雨天特效</h3>
+                                <p>开启后显示下雨效果，可与冬雪特效同时开启</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="rain-effect-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>冬雪特效</h3>
+                                <p>开启后显示下雪效果，可与雨天特效同时开启</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="snow-effect-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 动画设置 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-tachometer-alt card-icon"></i>
+                        <h2 class="card-title">动画设置</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>动画速度</h3>
+                                <p>调整界面动画的出现速度，数值越小动画越快</p>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" min="0.5" max="3" step="0.1" value="1" class="animation-slider" id="animation-speed-slider">
+                                <span class="animation-value" id="animation-value">1.0x</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>启用动画</h3>
+                                <p>开启/关闭所有界面动画效果</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="animation-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="api-info-box" style="margin-top: 15px;">
+                            <h4><i class="fas fa-info-circle"></i> 动画速度说明</h4>
+                            <p>
+                                <strong>0.5x:</strong> 快速动画，适合喜欢快速响应的用户<br>
+                                <strong>1.0x:</strong> 标准速度，平衡美观和响应性<br>
+                                <strong>2.0x:</strong> 慢速动画，适合喜欢舒缓效果的用户<br>
+                                <strong>3.0x:</strong> 非常慢，适合演示或特殊效果
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 其他设置 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-sliders-h card-icon"></i>
+                        <h2 class="card-title">其他设置</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>自动播放音乐</h3>
+                                <p>进入页面时自动随机播放音乐</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="auto-music-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h3>显示统计数据</h3>
+                                <p>显示/隐藏网站统计数据卡片</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="show-stats-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <!-- 保存设置按钮 -->
+                        <button class="save-settings-btn" id="save-settings-btn" style="width: 100%; margin-top: 20px;">
+                            <i class="fas fa-save"></i> 保存设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航 -->
+    <div class="nav-bar">
+        <div class="nav-item active" data-page="home-page">
+            <i class="fas fa-home"></i>
+            首页
+        </div>
+        <div class="nav-item" data-page="music-page">
+            <i class="fas fa-music"></i>
+            音乐
+        </div>
+        <div class="nav-item" data-page="api-settings-page">
+            <i class="fas fa-cogs"></i>
+            API设置
+        </div>
+        <div class="nav-item" data-page="settings-page">
+            <i class="fas fa-cog"></i>
+            设置
+        </div>
+    </div>
+    
+    <!-- 音频播放器 -->
+    <audio id="background-music" loop></audio>
+    
+    <script>
+        // DOM元素
+        const currentTimeElement = document.getElementById('current-time');
+        const randomImageElement = document.getElementById('random-image');
+        const randomQuoteElement = document.getElementById('random-quote');
+        const quoteSourceElement = document.getElementById('quote-source');
+        const visitCountElement = document.getElementById('visit-count');
+        const onlineCountElement = document.getElementById('online-count');
+        const uptimeElement = document.getElementById('uptime');
+        const imageIntervalElement = document.getElementById('image-interval');
+        const quoteIntervalElement = document.getElementById('quote-interval');
+        const currentImageIntervalElement = document.getElementById('current-image-interval');
+        const currentQuoteIntervalElement = document.getElementById('current-quote-interval');
+        const backgroundMusic = document.getElementById('background-music');
+        const apiStatusElement = document.getElementById('api-status');
+        const blurValueElement = document.getElementById('blur-value');
+        const blurSlider = document.getElementById('blur-intensity-slider');
+        const rotationValueElement = document.getElementById('rotation-value');
+        const rotationSlider = document.getElementById('avatar-rotation-speed');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        const saveSuccessElement = document.getElementById('save-success');
+        const avatarElement = document.querySelector('.avatar');
+        
+        // 图片放大相关元素
+        const imageModal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalClose = document.getElementById('modal-close');
+        
+        // 动画速度控制元素
+        const animationSpeedSlider = document.getElementById('animation-speed-slider');
+        const animationValueElement = document.getElementById('animation-value');
+        const animationToggle = document.getElementById('animation-toggle');
+        
+        // 图床功能相关元素
+        const uploadArea = document.getElementById('upload-area');
+        const selectImageBtn = document.getElementById('select-image-btn');
+        const imageUploadInput = document.getElementById('image-upload-input');
+        const uploadStatus = document.getElementById('upload-status');
+        const uploadResult = document.getElementById('upload-result');
+        const uploadProgressBar = document.getElementById('upload-progress-bar');
+        const uploadMessage = document.getElementById('upload-message');
+        const uploadedImagePreview = document.getElementById('uploaded-image-preview');
+        const imageUrlInput = document.getElementById('image-url-input');
+        const copyUrlBtn = document.getElementById('copy-url-btn');
+        const uploadAnotherBtn = document.getElementById('upload-another-btn');
+        const viewUploadedImageBtn = document.getElementById('view-uploaded-image-btn');
+        
+        // 公告相关元素
+        const announcementModal = document.getElementById('announcement-modal');
+        const announcementClose = document.getElementById('announcement-close');
+        const announcementOkBtn = document.getElementById('announcement-ok-btn');
+        const dontShowCheckbox = document.getElementById('dont-show-checkbox');
+        const dontShowAgain = document.getElementById('dont-show-again');
+        
+        // 图床API地址
+        const IMAGE_UPLOAD_API = 'https://api.kxzjoker.cn/api/360tc';
+        
+        // 页面切换
+        const navItems = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page');
+        
+        // 存储当前激活的页面ID
+        let currentActivePage = 'home-page';
+        
+        // 修复页面切换函数 - 彻底修复
+        function switchPage(pageId) {
+            // 如果点击的是当前激活的页面，不做任何操作
+            if (pageId === currentActivePage) return;
+            
+            // 移除所有激活状态
+            navItems.forEach(nav => nav.classList.remove('active'));
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 添加当前激活状态
+            const activeNavItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+            if (activeNavItem) {
+                activeNavItem.classList.add('active');
+            }
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                currentActivePage = pageId;
+                
+                // 触发卡片动画
+                animateCardsInPage(targetPage);
+            }
+        }
+        
+        // 为页面中的卡片添加动画
+        function animateCardsInPage(page) {
+            const cards = page.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                // 移除之前的动画类
+                card.classList.remove('animate-in');
+                
+                // 使用setTimeout创建延迟效果
+                setTimeout(() => {
+                    card.classList.add('animate-in');
+                }, 100 + (index * 100)); // 每个卡片延迟100ms
+            });
+        }
+        
+        // 为导航项添加点击事件
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const pageId = item.getAttribute('data-page');
+                switchPage(pageId);
+            });
+        });
+        
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            
+            currentTimeElement.textContent = `${year}年${month}月${date}日 ${hours}:${minutes}:${seconds}`;
+        }
+        
+        // 初始化时间并每秒更新
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // 模拟统计数据
+        function updateStats() {
+            // 模拟访问次数（每次刷新增加）
+            let visitCount = localStorage.getItem('visitCount') || 1234;
+            visitCount = parseInt(visitCount) + 1;
+            localStorage.setItem('visitCount', visitCount);
+            visitCountElement.textContent = visitCount.toLocaleString();
+            
+            // 模拟在线人数（随机变化）
+            const onlineCount = Math.floor(Math.random() * 20) + 30;
+            onlineCountElement.textContent = onlineCount;
+            
+            // 计算运行时长（天、小时、分钟）
+            const startTime = localStorage.getItem('startTime');
+            let startDate;
+            
+            if (startTime) {
+                startDate = new Date(parseInt(startTime));
+            } else {
+                startDate = new Date();
+                localStorage.setItem('startTime', startDate.getTime());
+            }
+            
+            const now = new Date();
+            const diffTime = Math.abs(now - startDate);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            const diffHours = Math.floor((diffTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const diffMinutes = Math.floor((diffTime % (1000 * 60 * 60)) / (1000 * 60));
+            
+            uptimeElement.textContent = `${diffDays}天 ${diffHours}小时 ${diffMinutes}分`;
+        }
+        
+        // 修复随机图片API调用问题
+        async function fetchRandomImage() {
+            try {
+                const imageType = document.getElementById('image-type-select').value;
+                let apiUrl = 'https://api.kxzjoker.cn/api/wallhere';
+                
+                // 根据类型构建URL
+                if (imageType === 'hs') {
+                    apiUrl += '?type=hs';
+                } else if (imageType === 'pc') {
+                    apiUrl += '?type=pc';
+                } else if (imageType === 'mobile') {
+                    apiUrl += '?type=mobile';
+                } else {
+                    // 随机模式 - 随机选择一个类型
+                    const types = ['', 'hs', 'pc', 'mobile'];
+                    const randomType = types[Math.floor(Math.random() * types.length)];
+                    if (randomType) {
+                        apiUrl += `?type=${randomType}`;
+                    }
+                }
+                
+                // 添加时间戳避免缓存
+                const timestamp = new Date().getTime();
+                apiUrl += (apiUrl.includes('?') ? '&' : '?') + 't=' + timestamp;
+                
+                // 使用fetch获取图片，如果失败则使用备用图片
+                try {
+                    // 尝试直接设置图片源
+                    randomImageElement.src = apiUrl;
+                    
+                    // 监听图片加载错误
+                    randomImageElement.onerror = function() {
+                        // 如果API图片加载失败，使用备用图片
+                        console.log('API图片加载失败，使用备用图片');
+                        const fallbackImages = [
+                            'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
+                            'https://images.unsplash.com/photo-1441974231531-c6227db76b6e',
+                            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05',
+                            'https://images.unsplash.com/photo-1519681393784-d120267933ba',
+                            'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07'
+                        ];
+                        const randomIndex = Math.floor(Math.random() * fallbackImages.length);
+                        randomImageElement.src = fallbackImages[randomIndex];
+                    };
+                    
+                    // 更新API状态
+                    apiStatusElement.innerHTML = '<i class="fas fa-circle" style="color: #2ecc71;"></i> 正常';
+                    
+                } catch (fetchError) {
+                    console.error('获取随机图片失败:', fetchError);
+                    // 如果fetch失败，使用备用图片
+                    const fallbackImages = [
+                        'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
+                        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e',
+                        'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05'
+                    ];
+                    const randomIndex = Math.floor(Math.random() * fallbackImages.length);
+                    randomImageElement.src = fallbackImages[randomIndex];
+                    apiStatusElement.innerHTML = '<i class="fas fa-circle" style="color: #e74c3c;"></i> 使用备用图片';
+                }
+                
+            } catch (error) {
+                console.error('获取随机图片失败:', error);
+                // 如果API调用失败，使用备用图片
+                randomImageElement.src = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb';
+                apiStatusElement.innerHTML = '<i class="fas fa-circle" style="color: #e74c3c;"></i> 图片API异常';
+            }
+        }
+        
+        // 真实API调用 - 随机一言
+        async function fetchRandomQuote() {
+            try {
+                const apiUrl = 'https://api.kxzjoker.cn/api/yiyan?m=json';
+                
+                // 使用fetch API获取数据
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error('API响应错误');
+                }
+                
+                const data = await response.json();
+                
+                if (data && data.content) {
+                    randomQuoteElement.textContent = data.content;
+                    quoteSourceElement.textContent = data.source || '看戏仔 API';
+                } else {
+                    throw new Error('API返回数据格式不正确');
+                }
+                
+                // 更新API状态
+                apiStatusElement.innerHTML = '<i class="fas fa-circle" style="color: #2ecc71;"></i> 正常';
+                
+            } catch (error) {
+                console.error('获取随机一言失败:', error);
+                // 如果API调用失败，使用备用名言
+                const backupQuotes = [
+                    {content: "生活就像海洋，只有意志坚强的人才能到达彼岸。", source: "马克思"},
+                    {content: "山重水复疑无路，柳暗花明又一村。", source: "陆游"},
+                    {content: "天生我材必有用，千金散尽还复来。", source: "李白"}
+                ];
+                
+                const randomIndex = Math.floor(Math.random() * backupQuotes.length);
+                randomQuoteElement.textContent = backupQuotes[randomIndex].content;
+                quoteSourceElement.textContent = backupQuotes[randomIndex].source;
+                
+                apiStatusElement.innerHTML = '<i class="fas fa-circle" style="color: #e74c3c;"></i> 一言API异常';
+            }
+        }
+        
+        // 设置API刷新间隔
+        let imageInterval = 5000; // 默认5秒
+        let quoteInterval = 10000; // 默认10秒
+        let imageIntervalId, quoteIntervalId;
+        
+        function setImageRefreshInterval(seconds) {
+            clearInterval(imageIntervalId);
+            imageInterval = seconds * 1000;
+            imageIntervalElement.textContent = seconds;
+            currentImageIntervalElement.textContent = seconds;
+            imageIntervalId = setInterval(fetchRandomImage, imageInterval);
+        }
+        
+        function setQuoteRefreshInterval(seconds) {
+            clearInterval(quoteIntervalId);
+            quoteInterval = seconds * 1000;
+            quoteIntervalElement.textContent = seconds;
+            currentQuoteIntervalElement.textContent = seconds;
+            quoteIntervalId = setInterval(fetchRandomQuote, quoteInterval);
+        }
+        
+        // 设置页面控制
+        const imageIntervalSelect = document.getElementById('image-interval-select');
+        const quoteIntervalSelect = document.getElementById('quote-interval-select');
+        const imageTypeSelect = document.getElementById('image-type-select');
+        const themeSelect = document.getElementById('theme-select');
+        const glassEffectToggle = document.getElementById('glass-effect-toggle');
+        const rainEffectToggle = document.getElementById('rain-effect-toggle');
+        const snowEffectToggle = document.getElementById('snow-effect-toggle');
+        const autoMusicToggle = document.getElementById('auto-music-toggle');
+        const showStatsToggle = document.getElementById('show-stats-toggle');
+        const avatarRoundedToggle = document.getElementById('avatar-rounded-toggle');
+        const avatarRotationToggle = document.getElementById('avatar-rotation-toggle');
+        const changeBgBtn = document.getElementById('change-bg-btn');
+        const changeAvatarBtn = document.getElementById('change-avatar-btn');
+        const avatarUpload = document.getElementById('avatar-upload');
+        const bgUpload = document.getElementById('bg-upload');
+        
+        // 主题选择
+        themeSelect.addEventListener('change', (e) => {
+            document.body.className = e.target.value;
+            // 确保在关闭液态玻璃效果时，背景颜色也能正确渲染
+            if (!glassEffectToggle.checked) {
+                // 直接更新body的背景
+                document.body.style.background = getComputedStyle(document.body).getPropertyValue('--page-bg');
+            }
+        });
+        
+        imageIntervalSelect.addEventListener('change', (e) => {
+            setImageRefreshInterval(parseInt(e.target.value));
+        });
+        
+        quoteIntervalSelect.addEventListener('change', (e) => {
+            setQuoteRefreshInterval(parseInt(e.target.value));
+        });
+        
+        imageTypeSelect.addEventListener('change', () => {
+            // 当图片类型改变时，立即获取新类型的图片
+            fetchRandomImage();
+        });
+        
+        // 液态玻璃效果开关
+        glassEffectToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.body.classList.remove('no-glass-theme');
+            } else {
+                document.body.classList.add('no-glass-theme');
+                // 确保在关闭液态玻璃效果时，背景颜色能正确渲染
+                document.body.style.background = getComputedStyle(document.body).getPropertyValue('--page-bg');
+            }
+        });
+        
+        // 液态玻璃模糊强度调节
+        blurSlider.addEventListener('input', (e) => {
+            const blurValue = e.target.value;
+            document.documentElement.style.setProperty('--blur-intensity', `${blurValue}px`);
+            blurValueElement.textContent = `${blurValue}px`;
+        });
+        
+        // 头像圆角开关 - 默认关闭
+        avatarRoundedToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                avatarElement.classList.add('rounded');
+            } else {
+                avatarElement.classList.remove('rounded');
+            }
+        });
+        
+        // 头像旋转开关 - 默认关闭
+        avatarRotationToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                avatarElement.classList.add('rotating');
+            } else {
+                avatarElement.classList.remove('rotating');
+            }
+        });
+        
+        // 头像旋转速度调节
+        rotationSlider.addEventListener('input', (e) => {
+            const rotationValue = e.target.value;
+            // 将速度值转换为秒（值越大，速度越快，动画时间越短）
+            const speed = 21 - rotationValue; // 反转：值越大，动画时间越短，旋转越快
+            document.documentElement.style.setProperty('--avatar-rotation-speed', `${speed}s`);
+            rotationValueElement.textContent = rotationValue;
+        });
+        
+        // 动画速度控制
+        animationSpeedSlider.addEventListener('input', (e) => {
+            const animationValue = parseFloat(e.target.value);
+            document.documentElement.style.setProperty('--animation-speed', animationValue);
+            animationValueElement.textContent = `${animationValue.toFixed(1)}x`;
+        });
+        
+        // 动画开关
+        animationToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.documentElement.style.setProperty('--animation-speed', animationSpeedSlider.value);
+            } else {
+                document.documentElement.style.setProperty('--animation-speed', 0);
+            }
+        });
+        
+        // 雨雪特效 - 确保默认关闭
+        const rainEffect = document.querySelector('.rain-effect');
+        const snowEffect = document.querySelector('.snow-effect');
+        
+        // 设置雨雪特效开关的默认状态为关闭
+        rainEffectToggle.checked = false;
+        snowEffectToggle.checked = false;
+        
+        rainEffectToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                rainEffect.classList.add('active');
+                createRain();
+            } else {
+                rainEffect.classList.remove('active');
+                clearRain();
+            }
+        });
+        
+        snowEffectToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                snowEffect.classList.add('active');
+                createSnow();
+            } else {
+                snowEffect.classList.remove('active');
+                clearSnow();
+            }
+        });
+        
+        // 创建雨滴
+        function createRain() {
+            clearRain();
+            const rainCount = 100;
+            
+            for (let i = 0; i < rainCount; i++) {
+                const drop = document.createElement('div');
+                drop.classList.add('rain-drop');
+                
+                // 随机位置
+                drop.style.left = Math.random() * 100 + 'vw';
+                drop.style.top = Math.random() * -100 + 'px';
+                
+                // 随机动画时长
+                const duration = Math.random() * 1 + 0.5;
+                drop.style.animationDuration = duration + 's';
+                drop.style.animationDelay = Math.random() * 2 + 's';
+                
+                rainEffect.appendChild(drop);
+            }
+        }
+        
+        function clearRain() {
+            while (rainEffect.firstChild) {
+                rainEffect.removeChild(rainEffect.firstChild);
+            }
+        }
+        
+        // 创建雪花
+        function createSnow() {
+            clearSnow();
+            const snowCount = 80;
+            
+            for (let i = 0; i < snowCount; i++) {
+                const flake = document.createElement('div');
+                flake.classList.add('snowflake');
+                
+                // 随机位置
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.top = Math.random() * -100 + 'px';
+                
+                // 随机大小
+                const size = Math.random() * 5 + 3;
+                flake.style.width = size + 'px';
+                flake.style.height = size + 'px';
+                
+                // 随机动画时长
+                const duration = Math.random() * 5 + 5;
+                flake.style.animationDuration = duration + 's';
+                flake.style.animationDelay = Math.random() * 5 + 's';
+                
+                snowEffect.appendChild(flake);
+            }
+        }
+        
+        function clearSnow() {
+            while (snowEffect.firstChild) {
+                snowEffect.removeChild(snowEffect.firstChild);
+            }
+        }
+        
+        // 图片放大查看功能
+        function showImageModal(imageSrc) {
+            modalImage.src = imageSrc;
+            imageModal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // 防止背景滚动
+        }
+        
+        // 随机图片点击放大
+        randomImageElement.addEventListener('click', () => {
+            showImageModal(randomImageElement.src);
+        });
+        
+        // 关闭模态框
+        function closeImageModal() {
+            imageModal.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复背景滚动
+        }
+        
+        modalClose.addEventListener('click', closeImageModal);
+        
+        // 点击模态框背景关闭
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) {
+                closeImageModal();
+            }
+        });
+        
+        // ESC键关闭模态框
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && imageModal.classList.contains('active')) {
+                closeImageModal();
+            }
+        });
+        
+        // 音乐控制
+        const musicToggles = document.querySelectorAll('.music-toggle');
+        let currentPlayingMusic = null;
+        
+        musicToggles.forEach(toggle => {
+            toggle.addEventListener('change', (e) => {
+                const musicSrc = e.target.closest('.music-toggle').getAttribute('data-src');
+                
+                if (e.target.checked) {
+                    // 停止当前播放的音乐
+                    if (currentPlayingMusic && currentPlayingMusic !== e.target) {
+                        currentPlayingMusic.checked = false;
+                    }
+                    
+                    // 播放选中的音乐
+                    backgroundMusic.src = musicSrc;
+                    backgroundMusic.play().catch(error => {
+                        console.log("自动播放被阻止，需要用户交互");
+                    });
+                    currentPlayingMusic = e.target;
+                } else {
+                    // 如果取消选中当前播放的音乐，停止播放
+                    if (currentPlayingMusic === e.target) {
+                        backgroundMusic.pause();
+                        currentPlayingMusic = null;
+                    }
+                }
+            });
+        });
+        
+        // 点击页面播放音乐（如果自动播放被阻止）
+        document.addEventListener('click', () => {
+            if (backgroundMusic.paused && autoMusicToggle.checked && !currentPlayingMusic) {
+                // 如果没有音乐在播放且自动播放开启，随机播放一首
+                playRandomMusic();
+            }
+        });
+        
+        // 页面加载时随机播放一首音乐
+        function playRandomMusic() {
+            if (!autoMusicToggle.checked) return;
+            
+            const randomIndex = Math.floor(Math.random() * musicToggles.length);
+            const randomToggle = musicToggles[randomIndex];
+            
+            // 模拟点击
+            randomToggle.checked = true;
+            randomToggle.dispatchEvent(new Event('change'));
+        }
+        
+        // 文件上传 - 更换头像
+        changeAvatarBtn.addEventListener('click', () => {
+            avatarUpload.click();
+        });
+        
+        avatarUpload.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    avatarElement.src = event.target.result;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // 文件上传 - 更换背景
+        changeBgBtn.addEventListener('click', () => {
+            bgUpload.click();
+        });
+        
+        bgUpload.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.querySelector('.background-image').src = event.target.result;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+        
+        // 显示/隐藏统计数据
+        showStatsToggle.addEventListener('change', (e) => {
+            const statsCard = document.querySelectorAll('.card')[3]; // 由于删除了API返回数据，现在是第四个卡片是统计数据
+            if (e.target.checked) {
+                statsCard.style.display = 'flex';
+            } else {
+                statsCard.style.display = 'none';
+            }
+        });
+        
+        // 保存设置功能
+        saveSettingsBtn.addEventListener('click', () => {
+            // 收集所有设置
+            const settings = {
+                // 主题设置
+                theme: themeSelect.value,
+                glassEffect: glassEffectToggle.checked,
+                blurIntensity: blurSlider.value,
+                
+                // 头像设置
+                avatarRounded: avatarRoundedToggle.checked,
+                avatarRotation: avatarRotationToggle.checked,
+                avatarRotationSpeed: rotationSlider.value,
+                
+                // 特效设置
+                rainEffect: rainEffectToggle.checked,
+                snowEffect: snowEffectToggle.checked,
+                
+                // 动画设置
+                animationSpeed: animationSpeedSlider.value,
+                animationEnabled: animationToggle.checked,
+                
+                // 个性化设置
+                autoMusic: autoMusicToggle.checked,
+                showStats: showStatsToggle.checked,
+                
+                // API设置
+                imageInterval: imageIntervalSelect.value,
+                quoteInterval: quoteIntervalSelect.value,
+                imageType: imageTypeSelect.value,
+                
+                // 头像和背景（本地存储为Base64）
+                avatar: avatarElement.src,
+                background: document.querySelector('.background-image').src
+            };
+            
+            // 保存到localStorage（模拟后端存储）
+            localStorage.setItem('userSettings', JSON.stringify(settings));
+            
+            // 显示保存成功提示
+            saveSuccessElement.style.display = 'flex';
+            setTimeout(() => {
+                saveSuccessElement.style.display = 'none';
+            }, 3000);
+            
+            console.log('设置已保存:', settings);
+        });
+        
+        // 加载保存的设置
+        function loadSavedSettings() {
+            const savedSettings = localStorage.getItem('userSettings');
+            if (savedSettings) {
+                try {
+                    const settings = JSON.parse(savedSettings);
+                    
+                    // 应用主题设置
+                    if (settings.theme) {
+                        themeSelect.value = settings.theme;
+                        document.body.className = settings.theme;
+                    }
+                    
+                    // 应用液态玻璃效果
+                    if (settings.glassEffect !== undefined) {
+                        glassEffectToggle.checked = settings.glassEffect;
+                        if (!settings.glassEffect) {
+                            document.body.classList.add('no-glass-theme');
+                        } else {
+                            document.body.classList.remove('no-glass-theme');
+                        }
+                    }
+                    
+                    // 应用模糊强度
+                    if (settings.blurIntensity) {
+                        blurSlider.value = settings.blurIntensity;
+                        document.documentElement.style.setProperty('--blur-intensity', `${settings.blurIntensity}px`);
+                        blurValueElement.textContent = `${settings.blurIntensity}px`;
+                    }
+                    
+                    // 应用头像设置
+                    if (settings.avatarRounded !== undefined) {
+                        avatarRoundedToggle.checked = settings.avatarRounded;
+                        if (settings.avatarRounded) {
+                            avatarElement.classList.add('rounded');
+                        }
+                    }
+                    
+                    if (settings.avatarRotation !== undefined) {
+                        avatarRotationToggle.checked = settings.avatarRotation;
+                        if (settings.avatarRotation) {
+                            avatarElement.classList.add('rotating');
+                        }
+                    }
+                    
+                    if (settings.avatarRotationSpeed) {
+                        rotationSlider.value = settings.avatarRotationSpeed;
+                        const speed = 21 - settings.avatarRotationSpeed;
+                        document.documentElement.style.setProperty('--avatar-rotation-speed', `${speed}s`);
+                        rotationValueElement.textContent = settings.avatarRotationSpeed;
+                    }
+                    
+                    // 应用特效设置
+                    if (settings.rainEffect !== undefined) {
+                        rainEffectToggle.checked = settings.rainEffect;
+                        if (settings.rainEffect) {
+                            rainEffect.classList.add('active');
+                            createRain();
+                        }
+                    }
+                    
+                    if (settings.snowEffect !== undefined) {
+                        snowEffectToggle.checked = settings.snowEffect;
+                        if (settings.snowEffect) {
+                            snowEffect.classList.add('active');
+                            createSnow();
+                        }
+                    }
+                    
+                    // 应用动画设置
+                    if (settings.animationSpeed) {
+                        animationSpeedSlider.value = settings.animationSpeed;
+                        document.documentElement.style.setProperty('--animation-speed', settings.animationSpeed);
+                        animationValueElement.textContent = `${parseFloat(settings.animationSpeed).toFixed(1)}x`;
+                    }
+                    
+                    if (settings.animationEnabled !== undefined) {
+                        animationToggle.checked = settings.animationEnabled;
+                        if (!settings.animationEnabled) {
+                            document.documentElement.style.setProperty('--animation-speed', 0);
+                        }
+                    }
+                    
+                    // 应用个性化设置
+                    if (settings.autoMusic !== undefined) {
+                        autoMusicToggle.checked = settings.autoMusic;
+                    }
+                    
+                    if (settings.showStats !== undefined) {
+                        showStatsToggle.checked = settings.showStats;
+                        const statsCard = document.querySelectorAll('.card')[3];
+                        statsCard.style.display = settings.showStats ? 'flex' : 'none';
+                    }
+                    
+                    // 应用API设置
+                    if (settings.imageInterval) {
+                        imageIntervalSelect.value = settings.imageInterval;
+                        setImageRefreshInterval(parseInt(settings.imageInterval));
+                    }
+                    
+                    if (settings.quoteInterval) {
+                        quoteIntervalSelect.value = settings.quoteInterval;
+                        setQuoteRefreshInterval(parseInt(settings.quoteInterval));
+                    }
+                    
+                    if (settings.imageType !== undefined) {
+                        imageTypeSelect.value = settings.imageType;
+                    }
+                    
+                    // 应用头像和背景
+                    if (settings.avatar && !settings.avatar.startsWith('data:')) {
+                        avatarElement.src = settings.avatar;
+                    }
+                    
+                    if (settings.background && !settings.background.startsWith('data:')) {
+                        document.querySelector('.background-image').src = settings.background;
+                    }
+                    
+                    console.log('设置已加载:', settings);
+                } catch (error) {
+                    console.error('加载设置时出错:', error);
+                }
+            } else {
+                // 如果没有保存的设置，确保雨雪特效是关闭的
+                rainEffectToggle.checked = false;
+                snowEffectToggle.checked = false;
+                // 确保动画速度为默认值
+                animationSpeedSlider.value = 1;
+                animationValueElement.textContent = '1.0x';
+                animationToggle.checked = true;
+            }
+        }
+        
+        // ============================================
+        // 图床功能模块 - 修复版本
+        // ============================================
+        
+        // 初始化图床功能
+        function initImageUpload() {
+            console.log('初始化图床功能...');
+            
+            // 点击选择图片按钮触发文件选择
+            selectImageBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // 防止事件冒泡
+                imageUploadInput.click();
+            });
+            
+            // 点击上传区域触发文件选择
+            uploadArea.addEventListener('click', () => {
+                imageUploadInput.click();
+            });
+            
+            // 拖拽上传功能
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                uploadArea.style.border = '2px dashed var(--accent-color)';
+            });
+            
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.style.backgroundColor = '';
+                uploadArea.style.border = '2px dashed var(--glass-border)';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.style.backgroundColor = '';
+                uploadArea.style.border = '2px dashed var(--glass-border)';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    console.log('拖拽文件:', file);
+                    
+                    if (file.type.startsWith('image/')) {
+                        uploadImage(file);
+                    } else {
+                        showUploadMessage('请选择图片文件（JPG, PNG, GIF）', 'error');
+                    }
+                }
+            });
+            
+            // 文件选择变化事件
+            imageUploadInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    console.log('选择文件:', file);
+                    
+                    // 验证文件大小
+                    if (file.size > 5 * 1024 * 1024) { // 5MB限制
+                        showUploadMessage('图片大小不能超过5MB', 'error');
+                        
+                        // 短暂显示错误信息后恢复
+                        setTimeout(() => {
+                            resetUploadForm();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    // 验证文件类型
+                    if (!file.type.startsWith('image/')) {
+                        showUploadMessage('请选择图片文件（JPG, PNG, GIF）', 'error');
+                        
+                        // 短暂显示错误信息后恢复
+                        setTimeout(() => {
+                            resetUploadForm();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    uploadImage(file);
+                }
+            });
+            
+            // 复制链接按钮 - 修复版
+            copyUrlBtn.addEventListener('click', () => {
+                if (!imageUrlInput.value || imageUrlInput.value === '') {
+                    showUploadMessage('没有可复制的链接', 'error');
+                    return;
+                }
+                
+                // 使用现代复制API
+                navigator.clipboard.writeText(imageUrlInput.value).then(() => {
+                    // 显示复制成功提示
+                    const originalText = copyUrlBtn.innerHTML;
+                    copyUrlBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                    copyUrlBtn.style.backgroundColor = 'var(--accent-color)';
+                    
+                    // 显示短暂的成功消息
+                    showUploadMessage('链接已复制到剪贴板', 'success');
+                    
+                    setTimeout(() => {
+                        copyUrlBtn.innerHTML = originalText;
+                        copyUrlBtn.style.backgroundColor = '';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    // 回退到旧方法
+                    try {
+                        imageUrlInput.select();
+                        imageUrlInput.setSelectionRange(0, 99999);
+                        document.execCommand('copy');
+                        showUploadMessage('链接已复制', 'success');
+                    } catch (e) {
+                        showUploadMessage('复制失败，请手动选择复制', 'error');
+                    }
+                });
+            });
+            
+            // 上传另一张按钮
+            uploadAnotherBtn.addEventListener('click', () => {
+                resetUploadForm();
+            });
+            
+            // 查看上传的图片按钮
+            viewUploadedImageBtn.addEventListener('click', () => {
+                const imageUrl = imageUrlInput.value;
+                if (imageUrl && imageUrl !== '' && !imageUrl.includes('无法从API响应中提取')) {
+                    showImageModal(imageUrl);
+                } else {
+                    // 如果网络图片链接不可用，使用本地预览
+                    if (uploadedImagePreview.src) {
+                        showImageModal(uploadedImagePreview.src);
+                    } else {
+                        showUploadMessage('没有可查看的图片', 'error');
+                    }
+                }
+            });
+            
+            // 上传的图片预览点击放大
+            uploadedImagePreview.addEventListener('click', () => {
+                const imageUrl = imageUrlInput.value;
+                if (imageUrl && imageUrl !== '' && !imageUrl.includes('无法从API响应中提取')) {
+                    showImageModal(imageUrl);
+                } else {
+                    // 如果网络图片链接不可用，使用本地预览
+                    if (uploadedImagePreview.src) {
+                        showImageModal(uploadedImagePreview.src);
+                    }
+                }
+            });
+            
+            console.log('图床功能初始化完成');
+        }
+        
+        // 上传图片到图床API
+        async function uploadImage(file) {
+            console.log('开始上传图片:', file.name);
+            
+            // 重置表单状态
+            uploadStatus.style.display = 'block';
+            uploadResult.style.display = 'none';
+            uploadArea.style.display = 'none';
+            
+            // 显示上传进度
+            uploadProgressBar.style.width = '10%';
+            showUploadMessage('正在准备上传...', 'info');
+            
+            // 创建FormData对象
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                // 模拟上传进度 - 第一步
+                setTimeout(() => {
+                    uploadProgressBar.style.width = '30%';
+                    showUploadMessage('正在处理图片数据...', 'info');
+                }, 300);
+                
+                // 显示图片预览
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedImagePreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+                
+                // 模拟上传进度 - 第二步
+                setTimeout(() => {
+                    uploadProgressBar.style.width = '50%';
+                    showUploadMessage('正在连接到服务器...', 'info');
+                }, 600);
+                
+                // 发送POST请求到图床API
+                console.log('发送请求到:', IMAGE_UPLOAD_API);
+                
+                // 模拟上传进度 - 第三步
+                setTimeout(() => {
+                    uploadProgressBar.style.width = '70%';
+                    showUploadMessage('正在上传图片数据...', 'info');
+                }, 900);
+                
+                // 实际API调用
+                const response = await fetch(IMAGE_UPLOAD_API, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                console.log('API响应状态:', response.status);
+                
+                // 模拟上传进度 - 第四步
+                uploadProgressBar.style.width = '90%';
+                showUploadMessage('服务器正在处理图片...', 'info');
+                
+                if (!response.ok) {
+                    throw new Error(`上传失败: ${response.status} ${response.statusText}`);
+                }
+                
+                // 解析响应数据
+                const result = await response.json();
+                console.log('API返回数据:', result);
+                
+                // 上传完成
+                uploadProgressBar.style.width = '100%';
+                showUploadMessage('上传完成！', 'success');
+                
+                // 显示上传结果
+                setTimeout(() => {
+                    showUploadResult(result, file);
+                }, 500);
+                
+            } catch (error) {
+                console.error('上传失败:', error);
+                showUploadMessage(`上传失败: ${error.message}`, 'error');
+                
+                // 显示上传区域以便重试
+                setTimeout(() => {
+                    uploadArea.style.display = 'block';
+                    uploadStatus.style.display = 'none';
+                    showUploadMessage('上传失败，请重试', 'error');
+                }, 2000);
+            }
+        }
+        
+        // 显示上传结果 - 修复版
+        function showUploadResult(result, file) {
+            console.log('显示上传结果:', result);
+            
+            // 隐藏上传状态，显示结果
+            uploadStatus.style.display = 'none';
+            uploadResult.style.display = 'block';
+            
+            // 提取图片链接 - 修复数据提取逻辑
+            let imageUrl = '';
+            
+            // 检查不同可能的API响应格式
+            if (result && result.data && result.data.url) {
+                imageUrl = result.data.url;
+            } else if (result && result.url) {
+                imageUrl = result.url;
+            } else if (result && result.data && result.data.image_url) {
+                imageUrl = result.data.image_url;
+            } else if (result && result.image_url) {
+                imageUrl = result.image_url;
+            } else if (result && result.link) {
+                imageUrl = result.link;
+            } else if (result && result.data && result.data.link) {
+                imageUrl = result.data.link;
+            } else {
+                // 如果无法提取链接，显示提示
+                imageUrl = '无法从API响应中提取图片链接';
+                console.warn('无法从API响应中提取链接:', result);
+            }
+            
+            // 显示图片链接
+            imageUrlInput.value = imageUrl;
+            
+            // 如果API返回了有效的图片URL，也更新预览图
+            if (imageUrl && !imageUrl.includes('无法从API响应中提取') && imageUrl.startsWith('http')) {
+                uploadedImagePreview.src = imageUrl;
+            }
+            
+            // 保存到本地历史记录
+            saveToUploadHistory(result, file, imageUrl);
+            
+            console.log('图片链接:', imageUrl);
+        }
+        
+        // 显示上传消息
+        function showUploadMessage(message, type = 'info') {
+            uploadMessage.textContent = message;
+            
+            // 根据消息类型设置颜色
+            switch(type) {
+                case 'success':
+                    uploadMessage.style.color = '#2ecc71'; // 绿色
+                    break;
+                case 'error':
+                    uploadMessage.style.color = '#e74c3c'; // 红色
+                    break;
+                case 'warning':
+                    uploadMessage.style.color = '#f39c12'; // 橙色
+                    break;
+                default:
+                    uploadMessage.style.color = 'var(--text-secondary)';
+            }
+        }
+        
+        // 重置上传表单
+        function resetUploadForm() {
+            console.log('重置上传表单');
+            
+            uploadArea.style.display = 'block';
+            uploadStatus.style.display = 'none';
+            uploadResult.style.display = 'none';
+            uploadProgressBar.style.width = '0%';
+            uploadMessage.textContent = '上传中...';
+            uploadMessage.style.color = 'var(--text-secondary)';
+            imageUploadInput.value = '';
+            uploadedImagePreview.src = '';
+            imageUrlInput.value = '';
+        }
+        
+        // 保存上传历史记录到本地存储
+        function saveToUploadHistory(result, file, imageUrl) {
+            try {
+                const history = JSON.parse(localStorage.getItem('imageUploadHistory') || '[]');
+                
+                const historyItem = {
+                    timestamp: new Date().toISOString(),
+                    timestampFormatted: new Date().toLocaleString('zh-CN'),
+                    filename: file.name,
+                    filesize: formatFileSize(file.size),
+                    filetype: file.type,
+                    result: result,
+                    imageUrl: imageUrl,
+                    localPreview: uploadedImagePreview.src // Base64预览
+                };
+                
+                // 只保留最近10条记录
+                history.unshift(historyItem);
+                if (history.length > 10) {
+                    history.pop();
+                }
+                
+                localStorage.setItem('imageUploadHistory', JSON.stringify(history));
+                console.log('历史记录已保存，当前记录数:', history.length);
+            } catch (error) {
+                console.error('保存历史记录失败:', error);
+            }
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // ============================================
+        // 公告功能模块
+        // ============================================
+        
+        // 初始化公告功能
+        function initAnnouncement() {
+            console.log('初始化公告功能...');
+            
+            // 检查是否需要显示公告
+            const lastAnnouncementTime = localStorage.getItem('lastAnnouncementTime');
+            const dontShowAnnouncement = localStorage.getItem('dontShowAnnouncement');
+            
+            // 如果用户选择7天内不显示，并且上次关闭时间在7天内，则不显示
+            if (dontShowAnnouncement === 'true' && lastAnnouncementTime) {
+                const lastTime = new Date(parseInt(lastAnnouncementTime));
+                const now = new Date();
+                const diffDays = (now - lastTime) / (1000 * 60 * 60 * 24);
+                
+                if (diffDays < 7) {
+                    console.log('用户选择7天内不显示公告，跳过显示');
+                    return;
+                }
+            }
+            
+            // 页面加载完成后显示公告（延迟1秒，让页面先加载）
+            setTimeout(() => {
+                showAnnouncement();
+            }, 1000);
+            
+            // 绑定公告关闭按钮事件
+            announcementClose.addEventListener('click', closeAnnouncement);
+            announcementOkBtn.addEventListener('click', closeAnnouncement);
+            
+            // 点击"不再显示"复选框
+            dontShowCheckbox.addEventListener('change', (e) => {
+                // 如果选中，保存设置
+                if (e.target.checked) {
+                    localStorage.setItem('dontShowAnnouncement', 'true');
+                } else {
+                    localStorage.removeItem('dontShowAnnouncement');
+                }
+            });
+            
+            // 点击蒙版背景关闭公告
+            announcementModal.addEventListener('click', (e) => {
+                if (e.target === announcementModal) {
+                    closeAnnouncement();
+                }
+            });
+            
+            // ESC键关闭公告
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && announcementModal.classList.contains('active')) {
+                    closeAnnouncement();
+                }
+            });
+            
+            console.log('公告功能初始化完成');
+        }
+        
+        // 显示公告
+        function showAnnouncement() {
+            announcementModal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // 防止背景滚动
+        }
+        
+        // 关闭公告
+        function closeAnnouncement() {
+            announcementModal.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复背景滚动
+            
+            // 保存关闭时间
+            localStorage.setItem('lastAnnouncementTime', new Date().getTime().toString());
+            
+            // 如果复选框被选中，保存设置
+            if (dontShowCheckbox.checked) {
+                localStorage.setItem('dontShowAnnouncement', 'true');
+            }
+            
+            console.log('公告已关闭');
+        }
+        
+        // 初始化首页卡片动画
+        function initHomePageAnimation() {
+            const cards = document.querySelectorAll('#home-page .card');
+            cards.forEach((card, index) => {
+                // 设置延迟
+                setTimeout(() => {
+                    card.classList.add('animate-in');
+                }, 400 + (index * 150)); // 首页卡片有更长的延迟
+            });
+        }
+        
+        // 初始化
+        function init() {
+            updateStats();
+            
+            // 设置刷新间隔
+            setImageRefreshInterval(5);
+            setQuoteRefreshInterval(10);
+            
+            // 立即调用API获取数据
+            fetchRandomImage();
+            fetchRandomQuote();
+            
+            // 加载保存的设置
+            loadSavedSettings();
+            
+            // 初始化首页卡片动画
+            setTimeout(initHomePageAnimation, 500);
+            
+            // 随机播放音乐
+            setTimeout(playRandomMusic, 1000);
+            
+            // 初始化默认设置（如果无保存设置）
+            themeSelect.value = 'theme-blue';
+            imageIntervalSelect.value = '5';
+            quoteIntervalSelect.value = '10';
+            imageTypeSelect.value = '';
+            blurSlider.value = '10';
+            blurValueElement.textContent = '10px';
+            rotationSlider.value = '10';
+            rotationValueElement.textContent = '10';
+            
+            // 设置默认关闭状态
+            avatarRoundedToggle.checked = false;
+            avatarRotationToggle.checked = false;
+            
+            // 确保头像不旋转且不圆角
+            avatarElement.classList.remove('rounded');
+            avatarElement.classList.remove('rotating');
+            
+            // 初始化图床功能
+            initImageUpload();
+            
+            // 初始化公告功能
+            initAnnouncement();
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
